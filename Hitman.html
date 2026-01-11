@@ -1,0 +1,158 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Birthday Video Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 400px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin: 1rem 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+        
+        input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        #result {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .video-card {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎂 Birthday Video Generator</h1>
+        
+        <form id="birthdayForm">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" value="Alex" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="birthday">Birth Date:</label>
+                <input type="date" id="birthday" value="2001-06-17" required>
+            </div>
+            
+            <button type="submit">Generate Birthday Video</button>
+        </form>
+        
+        <div id="result">
+            <div class="video-card">
+                <h2 id="resultName"></h2>
+                <p id="resultAge"></p>
+                <p id="resultZodiac"></p>
+                <p id="resultMilestone"></p>
+                <div id="videoPlayer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('birthdayForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const birthday = document.getElementById('birthday').value;
+            const [year, month, day] = birthday.split('-');
+            
+            const response = await fetch('/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: name,
+                    year: parseInt(year),
+                    month: parseInt(month),
+                    day: parseInt(day)
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                alert(data.error);
+                return;
+            }
+            
+            document.getElementById('resultName').textContent = `Happy Birthday ${data.name}!`;
+            document.getElementById('resultAge').textContent = `Age: ${data.age}`;
+            document.getElementById('resultZodiac').textContent = `Zodiac: ${data.zodiac}`;
+            document.getElementById('resultMilestone').textContent = data.milestone;
+            
+            // Simulate video player
+            document.getElementById('videoPlayer').innerHTML = `
+                <div style="background:#000;color:white;padding:2rem;border-radius:10px;margin:1rem 0;">
+                    <h3>🎬 Your Birthday Video</h3>
+                    <p>Playing personalized video for ${data.name}</p>
+                    <p>Born: ${data.birth_date}</p>
+                    <button onclick="playVideo()" style="background:#4CAF50;color:white;border:none;padding:10px 20px;border-radius:5px;margin-top:1rem;">
+                        ▶ Play Video
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('result').style.display = 'block';
+        });
+        
+        function playVideo() {
+            alert("Video is playing! In a real app, this would show an actual video player.");
+        }
+    </script>
+</body>
+</html>

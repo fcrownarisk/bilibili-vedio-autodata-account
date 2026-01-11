@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fcrownarisk风格B站账号生成器</title>
+    <style>
+        :root {
+            --primary-dark: #2D142C;
+            --primary-deep: #510A32;
+            --primary-wine: #801336;
+            --primary-crimson: #C72C41;
+            --primary-red: #EE4540;
+            --background-dark: #1E1E2E;
+            --background-light: #282A36;
+            --text-primary: #F8F8F2;
+            --text-secondary: #BD93F9;
+            --accent-blue: #6272A4;
+            --accent-green: #50FA7B;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, var(--background-dark) 0%, var(--primary-dark) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            border: 1px solid var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(45deg, var(--primary-red), var(--text-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+        
+        .generator-section {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .control-panel {
+            background: rgba(40, 42, 54, 0.9);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--accent-blue);
+        }
+        
+        .result-panel {
+            background: rgba(30, 30, 46, 0.9);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--primary-wine);
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 2px rgba(238, 69, 64, 0.2);
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, var(--primary-wine), var(--primary-red));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(238, 69, 64, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .account-card {
+            background: linear-gradient(135deg, rgba(40, 42, 54, 0.8), rgba(30, 30, 46, 0.8));
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(98, 114, 164, 0.3);
+            transition: transform 0.2s;
+        }
+        
+        .account-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-red);
+        }
+        
+        .account-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(98, 114, 164, 0.2);
+        }
+        
+        .username {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+        
+        .uid {
+            color: var(--accent-blue);
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+        
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--accent-green);
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+        
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .tag {
+            background: rgba(238, 69, 64, 0.1);
+            color: var(--primary-red);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            border: 1px solid rgba(238, 69, 64, 0.3);
+        }
+        
+        .video-ideas {
+            margin-top: 30px;
+        }
+        
+        .video-idea {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--text-secondary);
+        }
+        
+        .video-title {
+            font-weight: bold;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        
+        .video-meta {
+            font-size: 0.9em;
+            color: var(--accent-blue);
+            margin-top: 8px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--primary-red);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .generator-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ fcrownarisk风格B站账号生成器</h1>
+            <p class="subtitle">生成具有黑暗幻想、赛博美学风格的个性化B站账号</p>
+        </header>
+        
+        <div class="generator-section">
+            <div class="control-panel">
+                <h2>⚙️ 生成设置</h2>
+                <div class="form-group">
+                    <label for="accountCount">生成账号数量</label>
+                    <input type="number" id="accountCount" min="1" max="10" value="3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="styleIntensity">风格强度</label>
+                    <select id="styleIntensity">
+                        <option value="light">轻度风格</option>
+                        <option value="medium" selected>中等风格</option>
+                        <option value="heavy">重度风格</option>
+                        <option value="extreme">极致风格</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contentFocus">内容侧重</label>
+                    <select id="contentFocus" multiple>
+                        <option value="gaming" selected>游戏</option>
+                        <option value="tech" selected>技术</option>
+                        <option value="art" selected>艺术</option>
+                        <option value="programming">编程</option>
+                        <option value="anime">动漫</option>
+                        <option value="review">评测</option>
+                    </select>
+                    <small>按住Ctrl可选择多个</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="baseUsername">基础用户名（可选）</label>
+                    <input type="text" id="baseUsername" placeholder="fcrownarisk">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="includeVideoIdeas" checked>
+                        包含视频创意
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="includeSchedule">
+                        包含内容计划
+                    </label>
+                </div>
+                
+                <button class="btn" onclick="generateAccounts()">
+                    🎮 生成B站账号
+                </button>
+            </div>
+            
+            <div class="result-panel">
+                <h2>📋 生成结果</h2>
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>正在生成个性化B站账号...</p>
+                </div>
+                <div id="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function generateAccounts() {
+            const count = document.getElementById('accountCount').value;
+            const style = document.getElementById('styleIntensity').value;
+            const contentFocus = Array.from(document.getElementById('contentFocus').selectedOptions)
+                .map(opt => opt.value);
+            const baseUsername = document.getElementById('baseUsername').value;
+            const includeVideoIdeas = document.getElementById('includeVideoIdeas').checked;
+            const includeSchedule = document.getElementById('includeSchedule').checked;
+            
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').innerHTML = '';
+            
+            try {
+                // Simulate API call - in real implementation, call your backend
+                const response = await simulateAPICall({
+                    count,
+                    style,
+                    contentFocus,
+                    baseUsername,
+                    includeVideoIdeas,
+                    includeSchedule
+                });
+                
+                displayResults(response.accounts);
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="account-card">
+                        <h3>❌ 生成失败</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+        
+        function simulateAPICall(data) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // Generate mock data based on input
+                    const accounts = [];
+                    
+                    for (let i = 0; i < data.count; i++) {
+                        const username = generateUsername(data.baseUsername, data.style);
+                        const uid = generateUID();
+                        
+                        accounts.push({
+                            uid,
+                            username,
+                            display_name: generateDisplayName(username),
+                            signature: generateSignature(),
+                            level: Math.floor(Math.random() * 4) + 3,
+                            followers: Math.floor(Math.random() * 10000) + 100,
+                            following: Math.floor(Math.random() * 500) + 50,
+                            coins: Math.floor(Math.random() * 5000) + 100,
+                            tags: generateTags(data.contentFocus),
+                            content_themes: data.contentFocus,
+                            description: generateDescription(username, data.contentFocus),
+                            video_ideas: data.includeVideoIdeas ? generateVideoIdeas(data.contentFocus, 2) : []
+                        });
+                    }
+                    
+                    resolve({ accounts });
+                }, 1500); // Simulate network delay
+            });
+        }
+        
+        function generateUsername(base, style) {
+            const prefixes = ['cyber_', 'dark_', 'void_', 'neo_', 'shadow_'];
+            const suffixes = ['_risk', '_edge', '_void', '_core', '_flux'];
+            const words = ['crown', 'risk', 'blade', 'void', 'nexus', 'aeterna'];
+            
+            let username = base || 'fcrownarisk';
+            
+            if (style === 'heavy' || style === 'extreme') {
+                if (Math.random() > 0.5) {
+                    username = prefixes[Math.floor(Math.random() * prefixes.length)] + username;
+                } else {
+                    username = username + suffixes[Math.floor(Math.random() * suffixes.length)];
+                }
+            }
+            
+            if (style === 'extreme') {
+                username = username + Math.floor(Math.random() * 999);
+            }
+            
+            return username;
+        }
+        
+        function generateUID() {
+            return '1' + Math.floor(Math.random() * 90000000 + 10000000);
+        }
+        
+        function generateDisplayName(username) {
+            const titles = ['Architect', 'Wanderer', 'Analyst', 'Creator', 'Explorer'];
+            const title = titles[Math.floor(Math.random() * titles.length)];
+            return `${username} • ${title}`;
+        }
+        
+        function generateSignature() {
+            const signatures = [
+                '探索未知的边界 | Exploring unknown boundaries',
+                '代码与美学的融合 | Where code meets aesthetics',
+                '在虚拟与现实之间游走 | Wandering between virtual and reality',
+                '黑暗中的光芒最耀眼 | The brightest light shines in darkness'
+            ];
+            return signatures[Math.floor(Math.random() * signatures.length)];
+        }
+        
+        function generateTags(focus) {
+            const tagGroups = {
+                gaming: ['游戏', '攻略', '解析', '实况', '硬核'],
+                tech: ['技术', '评测', '硬件', '软件', '创新'],
+                art: ['艺术', '创作', '设计', '审美', '视觉'],
+                programming: ['编程', '代码', '教程', '开发', '算法'],
+                anime: ['动漫', '二次元', '番剧', '漫画', 'ACG'],
+                review: ['评测', '分析', '对比', '体验', '分享']
+            };
+            
+            let tags = new Set();
+            focus.forEach(f => {
+                if (tagGroups[f]) {
+                    tagGroups[f].forEach(tag => tags.add(tag));
+                }
+            });
+            
+            // Add some general tags
+            tags.add('技术宅');
+            tags.add('创意制作');
+            tags.add('深度分析');
+            
+            return Array.from(tags).slice(0, 8);
+        }
+        
+        function generateDescription(username, focus) {
+            const interests = focus.map(f => {
+                const map = {
+                    gaming: '游戏',
+                    tech: '技术',
+                    art: '艺术',
+                    programming: '编程',
+                    anime: '动漫',
+                    review: '评测'
+                };
+                return map[f] || f;
+            }).join('、');
+            
+            return `你好，我是${username}！专注于${interests}相关内容创作。热爱探索技术与艺术的边界，分享独特的见解与创意。`;
+        }
+        
+        function generateVideoIdeas(focus, count) {
+            const ideas = [];
+            const templates = [
+                {
+                    title: '深入解析{game}的{aspect}',
+                    description: '本期视频将深入探讨{game}中的{aspect}设计。',
+                    duration: '15-20分钟',
+                    difficulty: '中等'
+                },
+                {
+                    title: '{tech}从入门到精通',
+                    description: '手把手教你掌握{tech}的核心技术。',
+                    duration: '25-30分钟',
+                    difficulty: '初学者友好'
+                },
+                {
+                    title: '当{art}遇见{tech}',
+                    description: '探索{art}与{tech}结合的创新可能性。',
+                    duration: '10-15分钟',
+                    difficulty: '创意向'
+                }
+            ];
+            
+            const games = ['黑暗之魂3', '赛博朋克2077', '艾尔登法环', '只狼'];
+            const aspects = ['战斗系统', '叙事结构', '世界观构建', '角色设计'];
+            const techs = ['Python自动化', 'AI绘画', 'Unity引擎', '机器学习'];
+            const arts = ['数字艺术', '像素艺术', '3D建模', '音乐可视化'];
+            
+            for (let i = 0; i < count; i++) {
+                const template = templates[Math.floor(Math.random() * templates.length)];
+                const title = template.title
+                    .replace('{game}', games[Math.floor(Math.random() * games.length)])
+                    .replace('{aspect}', aspects[Math.floor(Math.random() * aspects.length)])
+                    .replace('{tech}', techs[Math.floor(Math.random() * techs.length)])
+                    .replace('{art}', arts[Math.floor(Math.random() * arts.length)]);
+                
+                const description = template.description
+                    .replace('{game}', games[Math.floor(Math.random() * games.length)])
+                    .replace('{aspect}', aspects[Math.floor(Math.random() * aspects.length)])
+                    .replace('{tech}', techs[Math.floor(Math.random() * techs.length)])
+                    .replace('{art}', arts[Math.floor(Math.random() * arts.length)]);
+                
+                ideas.push({
+                    title,
+                    description,
+                    duration: template.duration,
+                    difficulty: template.difficulty,
+                    estimated_views: Math.floor(Math.random() * 50000) + 5000
+                });
+            }
+            
+            return ideas;
+        }
+        
+        function displayResults(accounts) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+            
+            accounts.forEach(account => {
+                const accountHTML = `
+                    <div class="account-card">
+                        <div class="account-header">
+                            <div>
+                                <div class="username">${account.display_name}</div>
+                                <div class="uid">UID: ${account.uid} | @${account.username}</div>
+                            </div>
+                            <div style="color: #50FA7B; font-weight: bold;">
+                                LV${account.level}
+                            </div>
+                        </div>
+                        
+                        <p style="margin: 10px 0; color: #BD93F9; font-style: italic;">
+                            ${account.signature}
+                        </p>
+                        
+                        <p style="margin: 10px 0; font-size: 0.9em;">
+                            ${account.description}
+                        </p>
+                        
+                        <div class="stats">
+                            <div class="stat">
+                                <div class="stat-value">${account.followers.toLocaleString()}</div>
+                                <div class="stat-label">粉丝</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${account.following}</div>
+                                <div class="stat-label">关注</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${account.coins}</div>
+                                <div class="stat-label">硬币</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">${Math.floor(account.followers * 0.1)}</div>
+                                <div class="stat-label">播放</div>
+                            </div>
+                        </div>
+                        
+                        <div class="tags">
+                            ${account.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        
+                        ${account.video_ideas && account.video_ideas.length > 0 ? `
+                            <div class="video-ideas">
+                                <h3 style="margin-bottom: 15px; color: #BD93F9;">🎬 视频创意建议</h3>
+                                ${account.video_ideas.map(idea => `
+                                    <div class="video-idea">
+                                        <div class="video-title">${idea.title}</div>
+                                        <div style="font-size: 0.9em; opacity: 0.8; margin: 5px 0;">
+                                            ${idea.description}
+                                        </div>
+                                        <div class="video-meta">
+                                            时长: ${idea.duration} | 
+                                            难度: ${idea.difficulty} | 
+                                            预估播放: ${idea.estimated_views.toLocaleString()}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                resultsDiv.innerHTML += accountHTML;
+            });
+        }
+        
+        // Initialize with one account
+        document.addEventListener('DOMContentLoaded', () => {
+            generateAccounts();
+        });
+    </script>
+</body>
+</html>
